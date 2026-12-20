@@ -347,6 +347,8 @@
       border-color: var(--accent);
     }
 
+    select { background: #101622; color: #eef4ff; padding: 8px; max-width: 100%; }
+    label { display: block; margin: 10px 0; }
     .hint {
       font-size: 0.74rem;
       color: var(--muted);
@@ -401,8 +403,17 @@
   </section>
 
   <section class="card">
+    <div class="card-title">Eye &amp; pupil style</div>
+    <label>Eye style <select id="eyeStyle"><option value="1">Round with eyelids</option><option value="0">Original neon shapes</option></select></label>
+    <p><label>Pupil shape <select id="pupilShape"><option value="0">Round</option><option value="1">Snake / cat slit</option><option value="2">Horizontal slit</option><option value="3">Diamond</option><option value="4">Star</option><option value="5">Heart</option></select></label></p>
+    <label>Pupil width <input id="pupilWidth" type="range" min="5" max="90" value="28" /></label>
+    <label>Pupil height <input id="pupilHeight" type="range" min="5" max="90" value="75" /></label>
+    <p><label>Pupil color <input id="pupilColor" type="color" value="#ffffff" /></label></p>
+    <p id="appearanceHelp" role="status">Connect to load your badge settings. Round eyes require the latest firmware.</p>
+  </section>
+  <section class="card">
     <div class="card-title">
-      <span>Neon Color</span>
+      <span>Eye / Neon Color</span>
       <span id="themeName">CyberCyan</span>
     </div>
     <div id="presets" class="presets"></div>
@@ -486,8 +497,10 @@
     touchEnabled: true,
     rotationDeg: 0,
     brightnessDuty: 165,
+    roundEyes: true, pupilShape: 1, pupilWidth: 28, pupilHeight: 75, pupilR: 255, pupilG: 255, pupilB: 255,
   };
 
+  let appearanceSupported = false;
   let bleDevice = null;
   let stateChar = null;
   let actionChar = null;
@@ -548,6 +561,12 @@
   }
 
   function renderUI() {
+    $("eyeStyle").value = state.roundEyes ? "1" : "0";
+    $("pupilShape").value = String(state.pupilShape);
+    $("pupilWidth").value = state.pupilWidth;
+    $("pupilHeight").value = state.pupilHeight;
+    $("pupilColor").value = "#" + [state.pupilR,state.pupilG,state.pupilB].map(v=>v.toString(16).padStart(2,"0")).join("");
+    for (const id of ["eyeStyle","pupilShape","pupilWidth","pupilHeight","pupilColor"]) $(id).disabled = !appearanceSupported;
     $("toggleLock").classList.toggle("active", state.moodLocked);
     $("toggleTouch").classList.toggle("active", state.touchEnabled);
     $("toggleScan").classList.toggle("active", state.scanlines);
@@ -586,7 +605,7 @@
   }
 
   function encodeStatePacket() {
-    const buf = new Uint8Array(12);
+    const buf = new Uint8Array(appearanceSupported ? 20 : 12);
     buf[0] = 1;
     buf[1] = state.themeId & 0xff;
     buf[2] = state.customR & 0xff;
@@ -602,12 +621,22 @@
     buf[8] = (state.rotationDeg >> 8) & 0xff;
     buf[9] = 255; // Direct brightness duty in byte 10
     buf[10] = state.brightnessDuty & 0xff;
-    buf[11] = 0;
+    buf[11] = appearanceSupported ? 1 : 0;
+    if (appearanceSupported) {
+      buf.set([state.roundEyes ? 1 : 0, state.pupilShape, state.pupilWidth, state.pupilHeight, state.pupilR, state.pupilG, state.pupilB, 0], 12);
+    }
     return buf;
   }
 
   function decodeStatePacket(dv) {
     if (!dv || dv.byteLength < 11 || dv.getUint8(0) !== 1) return;
+    appearanceSupported = dv.byteLength >= 20 && dv.getUint8(11) === 1;
+    $("appearanceHelp").textContent = appearanceSupported ? "Eye and pupil colors are independent. Eyelids blink and react to touch." : "This badge needs updated firmware for round eyes and pupils. Existing controls still work.";
+    if (appearanceSupported) {
+      state.roundEyes = !!dv.getUint8(12); state.pupilShape = dv.getUint8(13);
+      state.pupilWidth = dv.getUint8(14); state.pupilHeight = dv.getUint8(15);
+      state.pupilR = dv.getUint8(16); state.pupilG = dv.getUint8(17); state.pupilB = dv.getUint8(18);
+    }
     state.themeId = dv.getUint8(1);
     state.customR = dv.getUint8(2);
     state.customG = dv.getUint8(3);
@@ -715,6 +744,23 @@
     }
   }
 
+  for (const id of ["eyeStyle", "pupilShape", "pupilWidth", "pupilHeight", "pupilColor"]) {
+    $(id).addEventListener("input", () => {
+      if (!appearanceSupported) return;
+      state.roundEyes = $("eyeStyle").value === "1";
+      state.pupilShape = Number($("pupilShape").value);
+      if (id === "pupilShape") {
+        state.pupilWidth = state.pupilShape === 1 ? 28 : 60;
+        state.pupilHeight = state.pupilShape === 2 ? 22 : 75;
+      } else {
+        state.pupilWidth = Number($("pupilWidth").value);
+        state.pupilHeight = Number($("pupilHeight").value);
+      }
+      const color = $("pupilColor").value;
+      state.pupilR = parseInt(color.slice(1,3),16); state.pupilG = parseInt(color.slice(3,5),16); state.pupilB = parseInt(color.slice(5,7),16);
+      renderUI(); sendStateDebounced();
+    });
+  }
   $("connectBtn").addEventListener("click", () => {
     if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) disconnect();
     else connect();
