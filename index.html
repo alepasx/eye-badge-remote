@@ -347,6 +347,7 @@
       border-color: var(--accent);
     }
 
+    [hidden] { display: none !important; }
     select { background: #101622; color: #eef4ff; padding: 8px; max-width: 100%; }
     label { display: block; margin: 10px 0; }
     .hint {
@@ -379,6 +380,16 @@
   <div id="compatBanner" class="banner" role="alert"></div>
 
   <section class="card">
+    <div class="card-title">Choose your eye style</div>
+    <div class="toggles" role="radiogroup" aria-label="Eye style">
+      <button id="styleNeon" class="toggle-btn" role="radio" aria-checked="false" disabled>Neon shapes</button>
+      <button id="styleRound" class="toggle-btn" role="radio" aria-checked="false" disabled>Round eyes + pupils</button>
+    </div>
+    <p id="styleDescription" role="status">Connect to see the active eye style.</p>
+    <p id="appearanceHelp" role="status">Connect to load your badge settings.</p>
+  </section>
+
+  <section class="card">
     <div class="card-title">
       <span>Mode &amp; Badge Controls</span>
       <span id="modeBadge">Pet Mode</span>
@@ -392,7 +403,7 @@
 
   <section class="card">
     <div class="card-title">
-      <span>Eyes &amp; Expressions</span>
+      <span id="expressionTitle">Expressions</span>
       <span id="moodHint">Tap to trigger emote</span>
     </div>
     <div id="moodGrid" class="mood-grid"></div>
@@ -402,14 +413,12 @@
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-title">Eye &amp; pupil style</div>
-    <label>Eye style <select id="eyeStyle"><option value="1">Round with eyelids</option><option value="0">Original neon shapes</option></select></label>
+  <section class="card" id="pupilPanel" hidden>
+    <div class="card-title">Pupils — round eyes</div>
     <p><label>Pupil shape <select id="pupilShape"><option value="0">Round</option><option value="1">Snake / cat slit</option><option value="2">Horizontal slit</option><option value="3">Diamond</option><option value="4">Star</option><option value="5">Heart</option></select></label></p>
     <label>Pupil width <input id="pupilWidth" type="range" min="5" max="90" value="28" /></label>
     <label>Pupil height <input id="pupilHeight" type="range" min="5" max="90" value="75" /></label>
     <p><label>Pupil color <input id="pupilColor" type="color" value="#ffffff" /></label></p>
-    <p id="appearanceHelp" role="status">Connect to load your badge settings. Round eyes require the latest firmware.</p>
   </section>
   <section class="card">
     <div class="card-title">
@@ -561,12 +570,21 @@
   }
 
   function renderUI() {
-    $("eyeStyle").value = state.roundEyes ? "1" : "0";
+    const round = appearanceSupported && state.roundEyes;
+    $("pupilPanel").hidden = !round;
+    $("toggleScan").hidden = round;
+    $("expressionTitle").textContent = round ? "Eyelid expressions" : "Neon expressions";
+    $("styleDescription").textContent = appearanceSupported ? (round ? "Active: round eyes with eyelids and pupils." : "Active: original neon shapes, without pupils.") : "Connect an updated badge to choose your eye style.";
+    for (const [id, active] of [["styleNeon", !round], ["styleRound", round]]) {
+      $(id).disabled = !appearanceSupported;
+      $(id).setAttribute("aria-checked", String(appearanceSupported && active));
+      $(id).classList.toggle("active", appearanceSupported && active);
+    }
     $("pupilShape").value = String(state.pupilShape);
     $("pupilWidth").value = state.pupilWidth;
     $("pupilHeight").value = state.pupilHeight;
     $("pupilColor").value = "#" + [state.pupilR,state.pupilG,state.pupilB].map(v=>v.toString(16).padStart(2,"0")).join("");
-    for (const id of ["eyeStyle","pupilShape","pupilWidth","pupilHeight","pupilColor"]) $(id).disabled = !appearanceSupported;
+    for (const id of ["pupilShape","pupilWidth","pupilHeight","pupilColor"]) $(id).disabled = !appearanceSupported;
     $("toggleLock").classList.toggle("active", state.moodLocked);
     $("toggleTouch").classList.toggle("active", state.touchEnabled);
     $("toggleScan").classList.toggle("active", state.scanlines);
@@ -631,7 +649,7 @@
   function decodeStatePacket(dv) {
     if (!dv || dv.byteLength < 11 || dv.getUint8(0) !== 1) return;
     appearanceSupported = dv.byteLength >= 20 && dv.getUint8(11) === 1;
-    $("appearanceHelp").textContent = appearanceSupported ? "Eye and pupil colors are independent. Eyelids blink and react to touch." : "This badge needs updated firmware for round eyes and pupils. Existing controls still work.";
+    $("appearanceHelp").textContent = appearanceSupported ? "Choose one style above. Pupil controls appear only for round eyes." : "This badge needs updated firmware for round eyes and pupils. Existing controls still work.";
     if (appearanceSupported) {
       state.roundEyes = !!dv.getUint8(12); state.pupilShape = dv.getUint8(13);
       state.pupilWidth = dv.getUint8(14); state.pupilHeight = dv.getUint8(15);
@@ -744,10 +762,18 @@
     }
   }
 
-  for (const id of ["eyeStyle", "pupilShape", "pupilWidth", "pupilHeight", "pupilColor"]) {
+  for (const [id, round] of [["styleNeon", false], ["styleRound", true]]) {
+    $(id).addEventListener("click", () => {
+      if (!appearanceSupported) return;
+      state.roundEyes = round;
+      clearTimeout(stateDebounce);
+      renderUI();
+      sendStateNow();
+    });
+  }
+  for (const id of ["pupilShape", "pupilWidth", "pupilHeight", "pupilColor"]) {
     $(id).addEventListener("input", () => {
       if (!appearanceSupported) return;
-      state.roundEyes = $("eyeStyle").value === "1";
       state.pupilShape = Number($("pupilShape").value);
       if (id === "pupilShape") {
         state.pupilWidth = state.pupilShape === 1 ? 28 : 60;
