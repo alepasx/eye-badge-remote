@@ -2,14 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#070a10" />
   <title>EyeBadge Remote</title>
   <style>
     :root {
       --bg: #070a10;
       --card: #101622;
-      --card-border: #1e293d;
+      --card-2: #0b1019;
+      --line: #1e293d;
       --text: #eef4ff;
       --muted: #8b9bb8;
       --accent: #00eeff;
@@ -18,450 +19,328 @@
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
 
     body {
       margin: 0;
-      padding: 16px 14px 36px;
-      background: radial-gradient(circle at top center, #0d1628 0%, var(--bg) 62%);
+      background: radial-gradient(circle at top center, #0d1628 0%, var(--bg) 62%) fixed;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 520px;
-      margin-inline: auto;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom));
     }
+    .wrap { max-width: 520px; margin-inline: auto; padding: 0 14px; }
+    button { font-family: inherit; color: inherit; }
 
+    /* ---------- header ---------- */
     header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 0 10px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: #0a1220;
-      border: 1px solid var(--card-border);
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      padding: 8px 7px;
-      box-shadow: 0 0 14px var(--accent-glow);
+      width: 38px; height: 38px; flex: none; border-radius: 11px; background: #0a1220;
+      border: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      padding: 8px 7px; box-shadow: 0 0 14px var(--accent-glow);
     }
-
-    .logo span {
-      border-radius: 4px;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    h1 {
-      font-size: 1.15rem;
-      margin: 0;
-      letter-spacing: 0.02em;
-    }
-
-    .sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-top: 2px;
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #475569;
-      transition: background 0.2s, box-shadow 0.2s;
-    }
-    .dot.on {
-      background: #22ff88;
-      box-shadow: 0 0 8px #22ff88;
-    }
+    .logo span { border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    h1 { font-size: 1.1rem; margin: 0; letter-spacing: .02em; }
+    .sub { font-size: .76rem; color: var(--muted); display: flex; align-items: center; gap: 6px; margin-top: 2px; white-space: nowrap; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; transition: .2s; }
+    .dot.on { background: #22ff88; box-shadow: 0 0 8px #22ff88; }
 
     .btn-primary {
-      border: 1px solid var(--accent);
-      background: linear-gradient(135deg, rgba(0, 238, 255, 0.18), rgba(0, 120, 255, 0.14));
-      color: var(--text);
-      font-weight: 600;
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-      box-shadow: 0 0 14px var(--accent-glow);
-      transition: transform 0.1s, opacity 0.2s;
+      border: 1px solid var(--accent); background: linear-gradient(135deg, rgba(0,238,255,.18), rgba(0,120,255,.14));
+      font-weight: 700; padding: 10px 18px; border-radius: 12px; font-size: .9rem; cursor: pointer;
+      box-shadow: 0 0 14px var(--accent-glow); transition: transform .1s;
     }
-    .btn-primary:active { transform: scale(0.96); }
-    .btn-primary.connected {
-      border-color: #334155;
-      background: #172030;
-      box-shadow: none;
-    }
+    .btn-primary:active { transform: scale(.96); }
+    .btn-primary.connected { border-color: #334155; background: #172030; box-shadow: none; font-weight: 600; }
+    .btn-primary:disabled { opacity: .6; }
 
     .banner {
-      display: none;
-      background: rgba(255, 68, 102, 0.12);
-      border: 1px solid rgba(255, 68, 102, 0.45);
-      color: #ffd6de;
-      padding: 10px 12px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      line-height: 1.4;
-      margin-bottom: 14px;
+      display: none; background: rgba(255,68,102,.12); border: 1px solid rgba(255,68,102,.45);
+      color: #ffd6de; padding: 10px 12px; border-radius: 12px; font-size: .82rem; line-height: 1.4; margin-bottom: 12px;
     }
     .banner.show { display: block; }
+    .banner.info { background: rgba(255,190,60,.1); border-color: rgba(255,190,60,.4); color: #ffe7b3; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
+    /* ---------- cards ---------- */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
     .card-title {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--muted);
-      margin: 0 0 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: .74rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted);
+      margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
+    .card-title b { color: var(--text); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: .82rem; }
+    .card p { margin: 0 0 8px; font-size: .86rem; line-height: 1.45; color: #c8d3e8; }
+    .card p:last-child { margin-bottom: 0; }
+    .steps { margin: 0 0 10px; padding-left: 20px; font-size: .88rem; line-height: 1.6; color: #c8d3e8; }
+    .small { font-size: .76rem !important; color: var(--muted) !important; }
 
-    .toggles {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+    /* ---------- live preview ---------- */
+    .preview-bar {
+      position: sticky; top: 0; z-index: 10; padding: 8px 0 10px;
+      background: linear-gradient(var(--bg) 78%, rgba(7,10,16,0));
     }
+    .preview-card {
+      display: flex; align-items: center; gap: 14px; background: var(--card);
+      border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px 10px 10px;
+    }
+    #preview {
+      width: 112px; height: 112px; flex: none; border-radius: 50%; background: #000;
+      border: 3px solid #1b2538; box-shadow: 0 0 0 1px #0a0f19, 0 0 22px var(--accent-glow);
+    }
+    .eye { animation: blink 5.5s infinite; }
+    .eye.r { animation-delay: .04s; }
+    .gaze { animation: gaze 7s ease-in-out infinite; }
+    @keyframes blink { 0%, 91%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.06); } }
+    @keyframes gaze { 0%, 22%, 100% { transform: translate(0, 0); } 32%, 52% { transform: translate(-3px, 1px); } 62%, 85% { transform: translate(3px, -1px); } }
+    @media (prefers-reduced-motion: reduce) { .eye, .gaze { animation: none; } }
+    .pv-info { min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+    .pv-title { font-weight: 700; font-size: .98rem; }
+    .pv-line { font-size: .78rem; color: var(--muted); display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .chip { width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.35); display: inline-block; flex: none; }
+    .pv-note { font-size: .72rem; color: #ffd68a; }
+    .pv-note.ok { color: #7dffb4; }
 
-    .toggle-btn {
-      background: #0b1019;
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 10px 6px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.15s;
+    /* ---------- tabs ---------- */
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      background: rgba(10,15,25,.94); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+      padding-bottom: env(safe-area-inset-bottom);
     }
+    .tabbar-inner { max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+    .tabbtn {
+      background: none; border: 0; padding: 10px 4px 11px; color: var(--muted); font-size: .72rem; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .tabbtn i { font-style: normal; font-size: 1.3rem; line-height: 1; }
+    .tabbtn.active { color: var(--accent); }
 
-    .toggle-btn.active {
-      color: var(--text);
-      border-color: var(--accent);
-      background: rgba(0, 238, 255, 0.12);
-      box-shadow: 0 0 10px var(--accent-glow);
-    }
+    /* ---------- controls ---------- */
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+    .seg button { border: 0; background: none; padding: 11px 6px; border-radius: 10px; font-weight: 700; font-size: .84rem; color: var(--muted); cursor: pointer; }
+    .seg button.active { background: rgba(0,238,255,.14); color: var(--text); box-shadow: inset 0 0 0 1px var(--accent), 0 0 12px var(--accent-glow); }
+    .seg button:disabled { opacity: .5; }
 
-    .mood-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+    .palette { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    .sw {
+      aspect-ratio: 1; border-radius: 12px; border: 2px solid transparent; cursor: pointer; padding: 0;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.16);
     }
+    .sw.active { border-color: #fff; box-shadow: 0 0 0 2px var(--bg), 0 0 14px currentColor; }
+    .color-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #182235; font-size: .86rem; }
+    input[type="color"] { width: 56px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--card-2); cursor: pointer; padding: 2px; }
 
-    .mood-btn {
-      background: #0b1019;
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 9px 4px;
-      color: var(--text);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.12s;
+    .shapes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .shape-btn {
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px 7px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: .7rem; color: var(--muted);
     }
-    .mood-btn:active { transform: scale(0.95); }
-    .mood-btn.active {
-      border-color: var(--accent);
-      background: rgba(0, 238, 255, 0.14);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
+    .shape-btn svg { width: 42px; height: 42px; background: #1d4ed8; border-radius: 50%; }
+    .shape-btn.active { border-color: var(--accent); color: var(--text); box-shadow: 0 0 10px var(--accent-glow); background: rgba(0,238,255,.08); }
+    .shape-btn:disabled { opacity: .5; }
 
-    .mood-glyph {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-shadow: 0 0 8px var(--accent-glow);
-      line-height: 1.2;
-    }
+    .slider { margin: 4px 0 14px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: .84rem; margin-bottom: 6px; }
+    .slider-head output { color: var(--muted); font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; height: 28px; background: transparent; -webkit-appearance: none; appearance: none; cursor: pointer; margin: 0; }
+    input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: #1d2a40; }
+    input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: #1d2a40; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--accent); margin-top: -8px; box-shadow: 0 0 10px var(--accent-glow); border: 2px solid #06101a; }
+    input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); border: 2px solid #06101a; }
+    input[type="range"]:disabled { opacity: .45; }
 
-    .mood-label {
-      font-size: 0.69rem;
-      color: var(--muted);
-    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+    .row + .row { border-top: 1px solid #182235; margin-top: 8px; padding-top: 12px; }
+    .row-text { min-width: 0; font-size: .9rem; font-weight: 600; }
+    .row-text small { display: block; font-weight: 400; font-size: .74rem; color: var(--muted); margin-top: 2px; }
+    .switch { width: 50px; height: 30px; border-radius: 15px; border: 1px solid var(--line); background: #1b2538; position: relative; cursor: pointer; flex: none; padding: 0; transition: .15s; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #8b9bb8; transition: .15s; }
+    .switch.active { background: rgba(0,238,255,.22); border-color: var(--accent); }
+    .switch.active::after { left: 23px; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+    .mood-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .mood-btn { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 2px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; transition: .12s; }
+    .mood-btn:active { transform: scale(.95); }
+    .mood-btn.active { border-color: var(--accent); background: rgba(0,238,255,.14); box-shadow: 0 0 12px var(--accent-glow); }
+    .mood-glyph { font-size: 1.05rem; font-weight: 700; color: var(--accent); line-height: 1.2; }
+    .mood-label { font-size: .68rem; color: var(--muted); }
     .mood-btn.active .mood-label { color: var(--text); }
 
-    .row-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .btn-ghost { flex: 1; background: var(--card-2); border: 1px solid var(--line); border-radius: 11px; padding: 11px 10px; font-size: .84rem; font-weight: 600; cursor: pointer; }
+    .btn-ghost:active { transform: scale(.97); }
+    .btn-ghost.danger { color: #ff8aa0; border-color: rgba(255,68,102,.35); }
+    .actions { display: flex; gap: 8px; margin-top: 12px; }
 
-    .btn-ghost {
-      flex: 1;
-      background: #0b1019;
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      border-radius: 11px;
-      padding: 9px 10px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-ghost:active { transform: scale(0.97); }
-    .btn-ghost.danger { color: #ff8aa0; border-color: rgba(255, 68, 102, 0.35); }
-
-    .presets {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .swatch {
-      border-radius: 12px;
-      padding: 8px 4px;
-      background: #0b1019;
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      font-size: 0.68rem;
-      text-align: center;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .swatch i {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      display: block;
-    }
-
-    .swatch.active {
-      border-color: var(--text);
-      color: var(--text);
-      background: #151e30;
-    }
-
-    .custom-color-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding-top: 8px;
-      border-top: 1px solid #182235;
-    }
-
-    input[type="color"] {
-      width: 56px;
-      height: 36px;
-      border: none;
-      border-radius: 10px;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    .rot-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-
-    .rot-dial {
-      width: 56px;
-      height: 56px;
-      flex-shrink: 0;
-      border-radius: 50%;
-      background: #06090f;
-      border: 2px solid #233049;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.8);
-    }
-
-    .rot-face {
-      display: flex;
-      gap: 5px;
-      transition: transform 0.05s linear;
-    }
-
-    .rot-face span {
-      width: 8px;
-      height: 12px;
-      border-radius: 3px;
-      background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    .slider-col {
-      flex: 1;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--accent);
-      height: 6px;
-      cursor: pointer;
-    }
-
-    .snap-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-top: 10px;
-    }
-
-    .snap-btn {
-      background: #0b1019;
-      border: 1px solid var(--card-border);
-      color: var(--muted);
-      border-radius: 9px;
-      padding: 6px 0;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .snap-btn.active {
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    [hidden] { display: none !important; }
-    select { background: #101622; color: #eef4ff; padding: 8px; max-width: 100%; }
-    label { display: block; margin: 10px 0; }
-    .hint {
-      font-size: 0.74rem;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 6px;
-    }
+    .snap-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 4px; }
+    .snap-btn { background: var(--card-2); border: 1px solid var(--line); color: var(--muted); border-radius: 9px; padding: 8px 0; font-size: .8rem; font-weight: 600; cursor: pointer; }
+    .snap-btn.active { color: var(--text); border-color: var(--accent); }
+    .hint { font-size: .74rem; color: var(--muted); text-align: center; margin: 4px 0 0; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo"><span></span><span></span></div>
-      <div>
-        <h1>EyeBadge Remote</h1>
-        <div class="sub"><span id="statusDot" class="dot"></span><span id="statusText">Not connected</span></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo"><span></span><span></span></div>
+        <div>
+          <h1>EyeBadge Remote</h1>
+          <div class="sub"><span id="statusDot" class="dot"></span><span id="statusText">Not connected</span></div>
+        </div>
+      </div>
+      <button id="connectBtn" class="btn-primary">Connect</button>
+    </header>
+
+    <div id="compatBanner" class="banner" role="alert"></div>
+    <div id="appearanceHelp" class="banner info" role="status" hidden></div>
+
+
+    <div class="preview-bar">
+      <div class="preview-card">
+        <svg id="preview" viewBox="0 0 240 240" role="img" aria-label="Live eye preview"></svg>
+        <div class="pv-info">
+          <div class="pv-title" id="pvTitle">Round eyes</div>
+          <div class="pv-line"><span class="chip" id="pvEyeChip"></span><span id="pvEyeName">Eyes</span></div>
+          <div class="pv-line" id="pvPupilLine"><span class="chip" id="pvPupilChip"></span><span id="pvPupilName">Pupil</span></div>
+          <div class="pv-note" id="pvNote">Preview only — connect to send</div>
+        </div>
       </div>
     </div>
-    <button id="connectBtn" class="btn-primary">Connect</button>
-  </header>
 
-  <section class="card" aria-label="Get connected">
-    <strong>Start here</strong>
-    <p>Turn on your badge and Bluetooth on your phone. Tap <strong>Connect</strong> above, then choose <strong>EyeBadge</strong>.</p>
-    <p>Use <strong>Chrome on Android</strong>. After connecting, choose an expression or neon color below. Enable <strong>Lock Shape</strong> to keep an expression.</p>
-    <p>For one-tap access next time: open Chrome’s menu <strong>⋮ → Add to Home screen</strong>.</p>
-    <p id="connectionHelp" role="status" aria-live="polite">Keep your badge nearby while connecting.</p>
-  </section>
-  <div id="compatBanner" class="banner" role="alert"></div>
+    <section id="welcome" class="card" aria-label="Get connected">
+      <div class="card-title">Get started</div>
+      <ol class="steps">
+        <li>Turn on your badge and your phone's Bluetooth.</li>
+        <li>Tap <strong>Connect</strong> and choose <strong>EyeBadge</strong>.</li>
+        <li>Pick your eyes, colors and expressions.</li>
+      </ol>
+      <p class="small">Works in Chrome on Android (or Chrome / Edge on a computer). Until you connect, the controls only change the preview. Tip: Chrome menu <strong>⋮ → Add to Home screen</strong> for one-tap access.</p>
+      <p id="connectionHelp" class="small" role="status" aria-live="polite">Keep your badge nearby while connecting.</p>
+    </section>
 
-  <section class="card">
-    <div class="card-title">Choose your eye style</div>
-    <div class="toggles" role="radiogroup" aria-label="Eye style">
-      <button id="styleNeon" class="toggle-btn" role="radio" aria-checked="false" disabled>Neon shapes</button>
-      <button id="styleRound" class="toggle-btn" role="radio" aria-checked="false" disabled>Round eyes + pupils</button>
-    </div>
-    <p id="styleDescription" role="status">Connect to see the active eye style.</p>
-    <p id="appearanceHelp" role="status">Connect to load your badge settings.</p>
-  </section>
+    <main>
+      <!-- ================= EYES ================= -->
+      <section class="tab active" id="tab-eyes">
+        <div class="card">
+          <div class="card-title">Eye style</div>
+          <div class="seg" role="radiogroup" aria-label="Eye style">
+            <button id="styleRound" role="radio" aria-checked="true">Round eyes</button>
+            <button id="styleNeon" role="radio" aria-checked="false">Neon shapes</button>
+          </div>
+          <p id="styleDescription" class="small" style="margin-top:10px"></p>
+        </div>
 
-  <section class="card">
-    <div class="card-title">
-      <span>Mode &amp; Badge Controls</span>
-      <span id="modeBadge">Pet Mode</span>
-    </div>
-    <div class="toggles">
-      <button id="toggleLock" class="toggle-btn">Lock Shape</button>
-      <button id="toggleTouch" class="toggle-btn active">Touch Pet</button>
-      <button id="toggleScan" class="toggle-btn active">Scanlines</button>
-    </div>
-  </section>
+        <div class="card">
+          <div class="card-title"><span id="eyeColorTitle">Eye color</span><b id="themeName"></b></div>
+          <div id="palette" class="palette"></div>
+          <div class="color-row">
+            <span>Custom color</span>
+            <input id="customColor" type="color" value="#00eeff" aria-label="Custom eye color" />
+          </div>
+        </div>
 
-  <section class="card">
-    <div class="card-title">
-      <span id="expressionTitle">Expressions</span>
-      <span id="moodHint">Tap to trigger emote</span>
-    </div>
-    <div id="moodGrid" class="mood-grid"></div>
-    <div class="row-actions">
-      <button id="blinkBtn" class="btn-ghost">Blink Now</button>
-      <button id="resetBtn" class="btn-ghost danger">Reset Defaults</button>
-    </div>
-  </section>
+        <div class="card" id="sizePanel">
+          <div class="card-title">Eye size</div>
+          <div class="slider" style="margin-bottom:0">
+            <div class="slider-head"><span>Size</span><output id="eyeScaleOut">100%</output></div>
+            <input id="eyeScale" type="range" min="60" max="125" value="100" aria-label="Eye size" />
+          </div>
+        </div>
 
-  <section class="card" id="pupilPanel" hidden>
-    <div class="card-title">Pupils — round eyes</div>
-    <p><label>Pupil shape <select id="pupilShape"><option value="0">Round</option><option value="1">Snake / cat slit</option><option value="2">Horizontal slit</option><option value="3">Diamond</option><option value="4">Star</option><option value="5">Heart</option></select></label></p>
-    <label>Pupil width <input id="pupilWidth" type="range" min="5" max="90" value="28" /></label>
-    <label>Pupil height <input id="pupilHeight" type="range" min="5" max="90" value="75" /></label>
-    <p><label>Pupil color <input id="pupilColor" type="color" value="#ffffff" /></label></p>
-  </section>
-  <section class="card">
-    <div class="card-title">
-      <span>Eye / Neon Color</span>
-      <span id="themeName">CyberCyan</span>
-    </div>
-    <div id="presets" class="presets"></div>
-    <div class="custom-color-row">
-      <span style="font-size:0.85rem;">Custom Neon RGB</span>
-      <input id="customColor" type="color" value="#00eeff" aria-label="Custom neon color" />
-    </div>
-  </section>
+        <div class="card" id="pupilPanel">
+          <div class="card-title"><span>Pupils</span><b id="pupilShapeName"></b></div>
+          <div id="pupilShapes" class="shapes"></div>
 
-  <section class="card">
-    <div class="card-title">
-      <span>360° Screen Rotation</span>
-      <span id="rotValue">0°</span>
-    </div>
-    <div class="rot-wrap">
-      <div class="rot-dial">
-        <div id="rotFace" class="rot-face"><span></span><span></span></div>
-      </div>
-      <div class="slider-col">
-        <input id="rotSlider" type="range" min="0" max="359" value="0" />
-      </div>
-    </div>
-    <div class="snap-row">
-      <button class="snap-btn" data-deg="0">0°</button>
-      <button class="snap-btn" data-deg="90">90°</button>
-      <button class="snap-btn" data-deg="180">180°</button>
-      <button class="snap-btn" data-deg="270">270°</button>
-    </div>
-  </section>
+          <div class="slider" id="rowSize">
+            <div class="slider-head"><span>Pupil size</span><output id="pupilSizeOut"></output></div>
+            <input id="pupilSize" type="range" min="10" max="90" value="50" aria-label="Pupil size" />
+          </div>
+          <div class="slider" id="rowWidth">
+            <div class="slider-head"><span>Pupil width</span><output id="pupilWidthOut"></output></div>
+            <input id="pupilWidth" type="range" min="5" max="90" value="28" aria-label="Pupil width" />
+          </div>
+          <div class="slider" id="rowHeight">
+            <div class="slider-head"><span>Pupil height</span><output id="pupilHeightOut"></output></div>
+            <input id="pupilHeight" type="range" min="5" max="90" value="75" aria-label="Pupil height" />
+          </div>
 
-  <section class="card">
-    <div class="card-title">
-      <span>Brightness</span>
-      <span id="brightValue">65%</span>
-    </div>
-    <input id="brightSlider" type="range" min="20" max="255" value="165" />
-  </section>
+          <div class="card-title" style="margin-top:6px"><span>Pupil color</span></div>
+          <div id="pupilPalette" class="palette"></div>
+          <div class="color-row">
+            <span>Custom color</span>
+            <input id="pupilColor" type="color" value="#ffffff" aria-label="Custom pupil color" />
+          </div>
+          <div class="actions"><button id="pupilReset" class="btn-ghost">Reset pupil</button></div>
+        </div>
 
-  <p class="hint">Touch the badge to pet, poke, or swirl. Colors are controlled here. No Wi-Fi setup or account needed.</p>
+        <div class="card" id="scanPanel">
+          <div class="row">
+            <div class="row-text">Scanlines<small>Retro CRT look for neon shapes</small></div>
+            <button id="toggleScan" class="switch" role="switch" aria-label="Scanlines"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MOODS ================= -->
+      <section class="tab" id="tab-moods">
+        <div class="card">
+          <div class="card-title"><span>Behavior</span><b id="modeBadge">Pet mode</b></div>
+          <div class="row">
+            <div class="row-text">Lock expression<small>Keep the chosen expression on screen</small></div>
+            <button id="toggleLock" class="switch" role="switch" aria-label="Lock expression"></button>
+          </div>
+          <div class="row">
+            <div class="row-text">Touch reactions<small>Pet, poke and swirl the screen</small></div>
+            <button id="toggleTouch" class="switch" role="switch" aria-label="Touch reactions"></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span id="expressionTitle">Expressions</span><b id="moodHint"></b></div>
+          <div id="moodGrid" class="mood-grid"></div>
+          <div class="actions"><button id="blinkBtn" class="btn-ghost">Blink now</button></div>
+        </div>
+      </section>
+
+      <!-- ================= DISPLAY ================= -->
+      <section class="tab" id="tab-display">
+        <div class="card">
+          <div class="card-title"><span>Screen rotation</span><b id="rotValue">0°</b></div>
+          <div class="slider">
+            <input id="rotSlider" type="range" min="0" max="359" value="0" aria-label="Rotation" />
+          </div>
+          <div class="snap-row">
+            <button class="snap-btn" data-deg="0">0°</button>
+            <button class="snap-btn" data-deg="90">90°</button>
+            <button class="snap-btn" data-deg="180">180°</button>
+            <button class="snap-btn" data-deg="270">270°</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Brightness</span><b id="brightValue">65%</b></div>
+          <input id="brightSlider" type="range" min="20" max="255" value="165" aria-label="Brightness" />
+        </div>
+
+        <div class="card">
+          <div class="card-title">Reset</div>
+          <p class="small">Restores colors, eyes, pupils, rotation and brightness on the badge to factory defaults.</p>
+          <div class="actions"><button id="resetBtn" class="btn-ghost danger">Reset badge to defaults</button></div>
+        </div>
+        <p class="hint">Touch the badge to pet, poke, or swirl. Colors are controlled here. No Wi-Fi or account needed.</p>
+      </section>
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Sections">
+    <div class="tabbar-inner">
+      <button class="tabbtn active" data-tab="eyes"><i>◉</i>Eyes</button>
+      <button class="tabbtn" data-tab="moods"><i>☺</i>Moods</button>
+      <button class="tabbtn" data-tab="display"><i>⚙</i>Display</button>
+    </div>
+  </nav>
 
 <script>
 (() => {
@@ -469,12 +348,33 @@
   const STATE_CHAR_UUID  = "7b9a0002-e532-4c30-a1b2-c3d4e5f60001";
   const ACTION_CHAR_UUID = "7b9a0003-e532-4c30-a1b2-c3d4e5f60001";
 
+  // Presets 0..4 match the firmware themes; the rest are sent as custom RGB (theme 255).
   const PRESETS = [
-    { id: 0, name: "Cyan",    full: "CyberCyan",    hex: "#00eeff", scan: true },
-    { id: 1, name: "Magenta", full: "HyperMagenta", hex: "#ff22a6", scan: true },
-    { id: 2, name: "Lime",    full: "AcidLime",     hex: "#38ff4e", scan: false },
-    { id: 3, name: "Amber",   full: "SolarAmber",   hex: "#ff980e", scan: false },
-    { id: 4, name: "Violet",  full: "Ultraviolet",  hex: "#a654ff", scan: true },
+    { id: 0, name: "CyberCyan",    hex: "#00eeff", scan: true },
+    { id: 1, name: "HyperMagenta", hex: "#ff22a6", scan: true },
+    { id: 2, name: "AcidLime",     hex: "#38ff4e", scan: false },
+    { id: 3, name: "SolarAmber",   hex: "#ff980e", scan: false },
+    { id: 4, name: "Ultraviolet",  hex: "#a654ff", scan: true },
+  ];
+  const EXTRA_EYE_COLORS = [
+    { name: "Gold", hex: "#ffc400" }, { name: "Red", hex: "#ff2d3d" }, { name: "Emerald", hex: "#12d66b" },
+    { name: "Sky blue", hex: "#3aa0ff" }, { name: "Pink", hex: "#ff7ac8" }, { name: "Ice white", hex: "#f2f7ff" },
+    { name: "Teal", hex: "#00bfa5" },
+  ];
+  const PUPIL_COLORS = [
+    { name: "White", hex: "#ffffff" }, { name: "Black", hex: "#000000" }, { name: "Red", hex: "#ff1d1d" },
+    { name: "Yellow", hex: "#ffe600" }, { name: "Orange", hex: "#ff7a00" }, { name: "Cyan", hex: "#00eeff" },
+    { name: "Green", hex: "#39ff4a" }, { name: "Purple", hex: "#a654ff" }, { name: "Pink", hex: "#ff4fb8" },
+    { name: "Blue", hex: "#2f6bff" }, { name: "Gold", hex: "#ffc400" }, { name: "Gray", hex: "#8b95a8" },
+  ];
+  // Order and defaults match firmware pupilShape 0..5.
+  const PUPIL_SHAPES = [
+    { name: "Round",         w: 50, h: 50 },
+    { name: "Snake / cat",   w: 28, h: 75 },
+    { name: "Horizontal",    w: 60, h: 22 },
+    { name: "Diamond",       w: 50, h: 80 },
+    { name: "Star",          w: 60, h: 75 },
+    { name: "Heart",         w: 55, h: 60 },
   ];
 
   // Mood IDs must match include/eye_types.h EyeMood enum, action matches BleAction
@@ -494,134 +394,291 @@
     { id: 5,  label: "Sleepy",   glyph: "▂ ▂", action: 12 },
     { id: 7,  label: "Dizzy",    glyph: "◎ ○", action: 6  },
   ];
-
-  const state = {
-    themeId: 0,
-    customR: 0,
-    customG: 238,
-    customB: 255,
-    mood: 0,
-    moodLocked: false,
-    scanlines: true,
-    touchEnabled: true,
-    rotationDeg: 0,
-    brightnessDuty: 165,
-    roundEyes: true, pupilShape: 1, pupilWidth: 28, pupilHeight: 75, pupilR: 255, pupilG: 255, pupilB: 255,
+  // Eyelid look per mood for the preview (mirrors the firmware: top lid cut, smiling arch, size).
+  const LIDS = {
+    1: { top: .3 }, 2: { arch: .85 }, 3: { sx: .92, sy: 1.15 }, 4: { top: .38, slope: .9 },
+    5: { top: .62 }, 6: { archL: .9 }, 12: { l: 1.1, r: .82 }, 13: { top: .5 },
   };
 
-  let appearanceSupported = false;
-  let bleDevice = null;
-  let stateChar = null;
-  let actionChar = null;
+  const state = {
+    themeId: 0, customR: 0, customG: 238, customB: 255,
+    mood: 0, moodLocked: false, scanlines: true, touchEnabled: true,
+    rotationDeg: 0, brightnessDuty: 165,
+    roundEyes: true, eyeScale: 100,
+    pupilShape: 1, pupilWidth: 28, pupilHeight: 75, pupilR: 255, pupilG: 255, pupilB: 255,
+  };
+
+  let appearanceSupported = true; // false only when a connected badge runs older firmware
+  let connected = false;
+  let bleDevice = null, stateChar = null, actionChar = null;
   let writeChain = Promise.resolve();
   let stateDebounce = null;
 
   const $ = (id) => document.getElementById(id);
+  const hex2 = (n) => n.toString(16).padStart(2, "0");
+  const toHex = (r, g, b) => `#${hex2(r)}${hex2(g)}${hex2(b)}`;
+  const parseHex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const mix = (h, t) => { const [r, g, b] = parseHex(h); const f = (c) => Math.round(c + (255 - c) * t); return toHex(f(r), f(g), f(b)); };
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-  // Build UI grids
+  function eyeHex() {
+    if (state.themeId === 255) return toHex(state.customR, state.customG, state.customB);
+    return (PRESETS[state.themeId] || PRESETS[0]).hex;
+  }
+  function pupilHex() { return toHex(state.pupilR, state.pupilG, state.pupilB); }
+  function eyeColorName() {
+    if (state.themeId !== 255) return (PRESETS[state.themeId] || PRESETS[0]).name;
+    const h = eyeHex().toLowerCase();
+    const e = EXTRA_EYE_COLORS.find((c) => c.hex === h);
+    return e ? e.name : `Custom ${h.toUpperCase()}`;
+  }
+
+  // ---------------------------------------------------------------- build UI
+  function makeSwatches(container, list, onPick) {
+    list.forEach((c) => {
+      const b = document.createElement("button");
+      b.className = "sw";
+      b.dataset.hex = c.hex;
+      b.title = c.name;
+      b.setAttribute("aria-label", c.name);
+      b.style.background = c.hex;
+      b.style.color = c.hex;
+      b.addEventListener("click", () => onPick(c));
+      container.appendChild(b);
+    });
+  }
+
+  const eyePalette = [...PRESETS.map((p) => ({ ...p, preset: true })), ...EXTRA_EYE_COLORS];
+  makeSwatches($("palette"), eyePalette, (c) => {
+    if (c.preset) {
+      state.themeId = c.id;
+      if (!state.roundEyes || !appearanceSupported) state.scanlines = c.scan;
+    } else {
+      state.themeId = 255;
+      [state.customR, state.customG, state.customB] = parseHex(c.hex);
+    }
+    render(); sendStateNow();
+  });
+  makeSwatches($("pupilPalette"), PUPIL_COLORS, (c) => {
+    [state.pupilR, state.pupilG, state.pupilB] = parseHex(c.hex);
+    render(); sendStateNow();
+  });
+
   const moodGrid = $("moodGrid");
   MOODS.forEach((m) => {
     const b = document.createElement("button");
     b.className = "mood-btn";
     b.dataset.mood = String(m.id);
-    b.innerHTML = `<span class="mood-glyph">${m.glyph}</span><span class="mood-label">${m.label}</span>`;
+    b.innerHTML = `<span class="mood-glyph">${m.glyph.replace("<", "&lt;").replace(">", "&gt;")}</span><span class="mood-label">${m.label}</span>`;
     b.addEventListener("click", () => {
       state.mood = m.id;
-      renderUI();
       if (state.moodLocked) {
         sendStateNow();
       } else if (m.action > 0) {
         sendAction(m.action);
       } else {
         state.moodLocked = true;
-        renderUI();
         sendStateNow();
       }
+      render();
     });
     moodGrid.appendChild(b);
   });
 
-  const presetsEl = $("presets");
-  PRESETS.forEach((p) => {
-    const b = document.createElement("button");
-    b.className = "swatch";
-    b.dataset.theme = String(p.id);
-    b.innerHTML = `<i style="background:${p.hex};box-shadow:0 0 10px ${p.hex};"></i><span>${p.name}</span>`;
-    b.addEventListener("click", () => {
-      state.themeId = p.id;
-      state.scanlines = p.scan;
-      renderUI();
-      sendStateNow();
-    });
-    presetsEl.appendChild(b);
-  });
+  // ---------------------------------------------------------------- preview
+  function unitPupil(shape) {
+    switch (shape) {
+      case 3: return `<polygon points="0,-1 1,0 0,1 -1,0"/>`;
+      case 4: return `<polygon points="0,-1 .333,-.333 1,0 .333,.333 0,1 -.333,.333 -1,0 -.333,-.333"/>`;
+      case 5: return `<path d="M-.996 -.293A.566 .566 0 0 1 .136 -.293ZM-.136 -.293A.566 .566 0 0 1 .996 -.293Z"/><polygon points="-.9,-.293 .9,-.293 .838,-.117 0,1 -.838,-.117"/>`;
+      default: return `<circle r="1"/>`;
+    }
+  }
 
+  function lidTop(cx, cy, hw, hh, frac, slope) {
+    if (!(frac > 0.005)) return "";
+    const x0 = cx - hw - 8, x1 = cx + hw + 8, top = cy - hh - 40, pts = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = x0 + ((x1 - x0) * i) / 12;
+      pts.push(`${u.toFixed(1)},${(cy - hh + frac * 2 * hh + slope * (u - cx) * 0.45).toFixed(1)}`);
+    }
+    return `<polygon fill="#000" points="${x0},${top} ${pts.join(" ")} ${x1},${top}"/>`;
+  }
+  function lidHappy(cx, cy, hw, hh, arch) {
+    if (!(arch > 0.005)) return "";
+    const x0 = cx - hw - 8, x1 = cx + hw + 8, bottom = cy + hh + 40, pts = [];
+    for (let i = 0; i <= 12; i++) {
+      const u = x0 + ((x1 - x0) * i) / 12, nx = (u - cx) / hw;
+      const shape = Math.max(0, 1 - 0.56 * nx * nx);
+      pts.push(`${u.toFixed(1)},${(cy + hh * 0.72 + 4 - arch * (hh * 0.58 + 7.5) * shape).toFixed(1)}`);
+    }
+    return `<polygon fill="#000" points="${x0},${bottom} ${pts.join(" ")} ${x1},${bottom}"/>`;
+  }
+
+  function specialEye(mood, cx, cy, side, color) {
+    switch (mood) {
+      case 8: return `<path transform="translate(${cx} ${cy + 2}) scale(36)" fill="${color}" d="M0 .9C-1.2 .1-1 -.8-.45 -.8C-.2 -.8 0 -.6 0 -.45C0 -.6 .2 -.8 .45 -.8C1 -.8 1.2 .1 0 .9Z"/>`;
+      case 9: return `<polygon transform="translate(${cx} ${cy}) scale(40)" fill="${color}" points="0,-1 .26,-.26 1,0 .26,.26 0,1 -.26,.26 -1,0 -.26,-.26"/>`;
+      case 10: { const d = side === "l" ? 1 : -1; return `<polyline fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" points="${cx - 20 * d},${cy - 28} ${cx + 18 * d},${cy} ${cx - 20 * d},${cy + 28}"/>`; }
+      case 11: return `<path fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round" d="M${cx - 24} ${cy - 24}L${cx + 24} ${cy + 24}M${cx + 24} ${cy - 24}L${cx - 24} ${cy + 24}"/>`;
+    }
+    return "";
+  }
+
+  function renderPreview() {
+    const svg = $("preview");
+    if (!svg) return;
+    const round = appearanceSupported && state.roundEyes;
+    const color = eyeHex();
+    const scale = clamp(state.eyeScale || 100, 60, 125) / 100;
+    const lid = LIDS[state.mood] || {};
+    const special = [8, 9, 10, 11].includes(state.mood);
+    const pcolor = pupilHex();
+    let out = `<defs>`;
+    let eyes = "";
+    for (const side of ["l", "r"]) {
+      const cx = side === "l" ? 74 : 166, cy = 120;
+      let hw = round ? 35.1 * scale : 27, hh = round ? 39.1 * scale : 34;
+      if (lid.sx) { hw *= lid.sx; hh *= lid.sy; }
+      if (lid.l) { const k = side === "l" ? lid.l : lid.r; hw *= k; hh *= k; }
+      const slope = (lid.slope || 0) * (side === "l" ? 1 : -1);
+      const arch = lid.arch || (side === "l" && lid.archL) || 0;
+      let body;
+      if (special) {
+        body = specialEye(state.mood, cx, cy, side, round ? color : mix(color, 0.7));
+      } else {
+        const shape = round
+          ? `<ellipse cx="${cx}" cy="${cy}" rx="${hw}" ry="${hh}" fill="${color}"/>`
+          : `<rect x="${cx - hw}" y="${cy - hh}" width="${hw * 2}" height="${hh * 2}" rx="11" fill="${mix(color, 0.72)}" stroke="${color}" stroke-width="4"/>`;
+        let pupil = "";
+        if (round) {
+          const w = state.pupilWidth / 100, h = state.pupilHeight / 100;
+          let pw = hw * w, ph = hh * h;
+          if (state.pupilShape === 0) pw = ph = Math.min(pw, ph);
+          out += `<clipPath id="clip-${side}"><ellipse cx="${cx}" cy="${cy}" rx="${hw}" ry="${hh}"/></clipPath>`;
+          pupil = `<g clip-path="url(#clip-${side})"><g class="gaze"><g transform="translate(${cx} ${cy}) scale(${Math.max(pw, 2).toFixed(2)} ${Math.max(ph, 2).toFixed(2)})" fill="${pcolor}">${unitPupil(state.pupilShape)}</g></g></g>`;
+        }
+        body = shape + pupil + lidTop(cx, cy, hw, hh, lid.top || 0, slope) + lidHappy(cx, cy, hw, hh, arch);
+      }
+      eyes += `<g class="eye ${side}" style="transform-origin:${cx}px ${cy}px">${body}</g>`;
+    }
+    out += `<clipPath id="disc"><circle cx="120" cy="120" r="120"/></clipPath></defs>`;
+    const glowCss = round ? "" : `filter:drop-shadow(0 0 4px ${color}) drop-shadow(0 0 12px ${color});`;
+    svg.innerHTML = `${out}<g clip-path="url(#disc)"><g transform="rotate(${state.rotationDeg} 120 120)" style="${glowCss}">${eyes}</g></g>`;
+    svg.style.filter = `brightness(${(0.45 + 0.55 * (state.brightnessDuty / 255)).toFixed(2)})`;
+  }
+
+  // ---------------------------------------------------------------- render
   function setAccentHex(hex) {
+    const [r, g, b] = parseHex(hex);
     document.documentElement.style.setProperty("--accent", hex);
-    const r = parseInt(hex.slice(1, 3), 16);
-    const g = parseInt(hex.slice(3, 5), 16);
-    const b = parseInt(hex.slice(5, 7), 16);
     document.documentElement.style.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.28)`);
   }
 
-  function toHex(r, g, b) {
-    const h = (n) => n.toString(16).padStart(2, "0");
-    return `#${h(r)}${h(g)}${h(b)}`;
+  function shapeIcon(i) {
+    const s = PUPIL_SHAPES[i];
+    const w = i === 0 ? 0.62 : s.w / 100 * 1.05, h = i === 0 ? 0.62 : s.h / 100 * 1.05;
+    return `<svg viewBox="-1 -1 2 2"><g transform="scale(${Math.min(w * 0.9, 0.9).toFixed(2)} ${Math.min(h * 0.9, 0.9).toFixed(2)})" fill="#fff">${unitPupil(i)}</g></svg>`;
   }
+  const shapesEl = $("pupilShapes");
+  PUPIL_SHAPES.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "shape-btn";
+    b.dataset.shape = String(i);
+    b.innerHTML = `${shapeIcon(i)}<span>${s.name}</span>`;
+    b.addEventListener("click", () => {
+      if (!appearanceSupported) return;
+      state.pupilShape = i;
+      state.pupilWidth = s.w;
+      state.pupilHeight = s.h;
+      render(); sendStateNow();
+    });
+    shapesEl.appendChild(b);
+  });
 
-  function renderUI() {
+  function render() {
     const round = appearanceSupported && state.roundEyes;
-    $("pupilPanel").hidden = !round;
-    $("toggleScan").hidden = round;
-    $("expressionTitle").textContent = round ? "Eyelid expressions" : "Neon expressions";
-    $("styleDescription").textContent = appearanceSupported ? (round ? "Active: round eyes with eyelids and pupils." : "Active: original neon shapes, without pupils.") : "Connect an updated badge to choose your eye style.";
-    for (const [id, active] of [["styleNeon", !round], ["styleRound", round]]) {
+    const color = eyeHex();
+    setAccentHex(color);
+
+    // style
+    for (const [id, on] of [["styleRound", round], ["styleNeon", !round && appearanceSupported], ]) {
       $(id).disabled = !appearanceSupported;
-      $(id).setAttribute("aria-checked", String(appearanceSupported && active));
-      $(id).classList.toggle("active", appearanceSupported && active);
+      $(id).setAttribute("aria-checked", String(on));
+      $(id).classList.toggle("active", on);
     }
-    $("pupilShape").value = String(state.pupilShape);
+    $("styleDescription").textContent = !appearanceSupported
+      ? "Update the badge firmware to switch eye styles."
+      : round ? "Solid round eyes with animated eyelids and pupils." : "Glowing neon shapes, no pupils.";
+    $("appearanceHelp").hidden = appearanceSupported;
+    $("pupilPanel").hidden = !round;
+    $("sizePanel").hidden = !round;
+    $("scanPanel").hidden = round;
+    $("eyeColorTitle").textContent = round ? "Eye color" : "Neon color";
+    $("expressionTitle").textContent = round ? "Eyelid expressions" : "Neon expressions";
+
+    // eye color
+    $("themeName").textContent = eyeColorName();
+    $("customColor").value = color;
+    document.querySelectorAll("#palette .sw").forEach((el, i) => {
+      const preset = i < PRESETS.length;
+      el.classList.toggle("active", preset ? (state.themeId === i) : (state.themeId === 255 && el.dataset.hex === color.toLowerCase()));
+    });
+    $("eyeScale").value = state.eyeScale;
+    $("eyeScaleOut").textContent = `${state.eyeScale}%`;
+
+    // pupils
+    const ps = PUPIL_SHAPES[state.pupilShape] || PUPIL_SHAPES[0];
+    $("pupilShapeName").textContent = ps.name;
+    document.querySelectorAll(".shape-btn").forEach((el) => el.classList.toggle("active", Number(el.dataset.shape) === state.pupilShape));
+    const roundPupil = state.pupilShape === 0;
+    $("rowSize").hidden = !roundPupil;
+    $("rowWidth").hidden = roundPupil;
+    $("rowHeight").hidden = roundPupil;
+    $("pupilSize").value = Math.min(state.pupilWidth, state.pupilHeight);
+    $("pupilSizeOut").textContent = `${Math.min(state.pupilWidth, state.pupilHeight)}%`;
     $("pupilWidth").value = state.pupilWidth;
+    $("pupilWidthOut").textContent = `${state.pupilWidth}%`;
     $("pupilHeight").value = state.pupilHeight;
-    $("pupilColor").value = "#" + [state.pupilR,state.pupilG,state.pupilB].map(v=>v.toString(16).padStart(2,"0")).join("");
-    for (const id of ["pupilShape","pupilWidth","pupilHeight","pupilColor"]) $(id).disabled = !appearanceSupported;
+    $("pupilHeightOut").textContent = `${state.pupilHeight}%`;
+    const ph = pupilHex();
+    $("pupilColor").value = ph;
+    document.querySelectorAll("#pupilPalette .sw").forEach((el) => el.classList.toggle("active", el.dataset.hex === ph));
+    for (const id of ["pupilSize", "pupilWidth", "pupilHeight", "pupilColor", "pupilReset", "eyeScale"]) $(id).disabled = !appearanceSupported;
+    document.querySelectorAll(".shape-btn").forEach((el) => { el.disabled = !appearanceSupported; });
+
+    // behavior / moods
     $("toggleLock").classList.toggle("active", state.moodLocked);
+    $("toggleLock").setAttribute("aria-checked", String(state.moodLocked));
     $("toggleTouch").classList.toggle("active", state.touchEnabled);
+    $("toggleTouch").setAttribute("aria-checked", String(state.touchEnabled));
     $("toggleScan").classList.toggle("active", state.scanlines);
-    $("modeBadge").textContent = state.moodLocked ? "Locked Showcase" : "Pet Mode";
-    $("moodHint").textContent = state.moodLocked ? "Locked on screen" : "Tap to trigger emote";
+    $("toggleScan").setAttribute("aria-checked", String(state.scanlines));
+    $("modeBadge").textContent = state.moodLocked ? "Expression locked" : "Pet mode";
+    $("moodHint").textContent = state.moodLocked ? "Held on screen" : "Tap to play";
+    document.querySelectorAll(".mood-btn").forEach((el) => el.classList.toggle("active", Number(el.dataset.mood) === state.mood));
 
-    document.querySelectorAll(".mood-btn").forEach((el) => {
-      el.classList.toggle("active", Number(el.dataset.mood) === state.mood);
-    });
-
-    document.querySelectorAll(".swatch").forEach((el) => {
-      el.classList.toggle("active", Number(el.dataset.theme) === state.themeId);
-    });
-
-    if (state.themeId === 255) {
-      const hex = toHex(state.customR, state.customG, state.customB);
-      $("themeName").textContent = `Custom ${hex.toUpperCase()}`;
-      $("customColor").value = hex;
-      setAccentHex(hex);
-    } else {
-      const p = PRESETS[state.themeId] || PRESETS[0];
-      $("themeName").textContent = p.full;
-      $("customColor").value = p.hex;
-      setAccentHex(p.hex);
-    }
-
+    // display
     $("rotValue").textContent = `${state.rotationDeg}°`;
     $("rotSlider").value = String(state.rotationDeg);
-    $("rotFace").style.transform = `rotate(${state.rotationDeg}deg)`;
-    document.querySelectorAll(".snap-btn").forEach((el) => {
-      el.classList.toggle("active", Number(el.dataset.deg) === state.rotationDeg);
-    });
-
+    document.querySelectorAll(".snap-btn").forEach((el) => el.classList.toggle("active", Number(el.dataset.deg) === state.rotationDeg));
     $("brightSlider").value = String(state.brightnessDuty);
     $("brightValue").textContent = `${Math.round((state.brightnessDuty / 255) * 100)}%`;
+
+    // preview panel text
+    $("pvTitle").textContent = round ? "Round eyes" : "Neon shapes";
+    $("pvEyeChip").style.background = color;
+    $("pvEyeName").textContent = `${round ? "Eyes" : "Neon"}: ${eyeColorName()}`;
+    $("pvPupilLine").hidden = !round;
+    $("pvPupilChip").style.background = ph;
+    $("pvPupilName").textContent = `Pupil: ${ps.name}`;
+    $("pvNote").textContent = connected ? "Live on your badge" : "Preview only — connect to send";
+    $("pvNote").classList.toggle("ok", connected);
+    $("welcome").hidden = connected;
+    renderPreview();
   }
 
+  // ---------------------------------------------------------------- BLE protocol
   function encodeStatePacket() {
     const buf = new Uint8Array(appearanceSupported ? 20 : 12);
     buf[0] = 1;
@@ -641,7 +698,7 @@
     buf[10] = state.brightnessDuty & 0xff;
     buf[11] = appearanceSupported ? 1 : 0;
     if (appearanceSupported) {
-      buf.set([state.roundEyes ? 1 : 0, state.pupilShape, state.pupilWidth, state.pupilHeight, state.pupilR, state.pupilG, state.pupilB, 0], 12);
+      buf.set([state.roundEyes ? 1 : 0, state.pupilShape, state.pupilWidth, state.pupilHeight, state.pupilR, state.pupilG, state.pupilB, state.eyeScale], 12);
     }
     return buf;
   }
@@ -649,11 +706,14 @@
   function decodeStatePacket(dv) {
     if (!dv || dv.byteLength < 11 || dv.getUint8(0) !== 1) return;
     appearanceSupported = dv.byteLength >= 20 && dv.getUint8(11) === 1;
-    $("appearanceHelp").textContent = appearanceSupported ? "Choose one style above. Pupil controls appear only for round eyes." : "This badge needs updated firmware for round eyes and pupils. Existing controls still work.";
     if (appearanceSupported) {
-      state.roundEyes = !!dv.getUint8(12); state.pupilShape = dv.getUint8(13);
-      state.pupilWidth = dv.getUint8(14); state.pupilHeight = dv.getUint8(15);
+      state.roundEyes = !!dv.getUint8(12);
+      state.pupilShape = Math.min(dv.getUint8(13), PUPIL_SHAPES.length - 1);
+      state.pupilWidth = dv.getUint8(14);
+      state.pupilHeight = dv.getUint8(15);
       state.pupilR = dv.getUint8(16); state.pupilG = dv.getUint8(17); state.pupilB = dv.getUint8(18);
+      const sc = dv.getUint8(19);
+      state.eyeScale = sc === 0 ? 100 : clamp(sc, 60, 125);
     }
     state.themeId = dv.getUint8(1);
     state.customR = dv.getUint8(2);
@@ -666,44 +726,39 @@
     state.touchEnabled = (flags & 0x04) !== 0;
     state.rotationDeg = dv.getUint16(7, true) % 360;
     state.brightnessDuty = dv.getUint8(10);
-    renderUI();
+    render();
   }
 
   function enqueueGatt(fn) {
-    writeChain = writeChain.then(fn).catch((err) => {
-      console.warn("BLE write error:", err);
-    });
+    writeChain = writeChain.then(fn).catch((err) => console.warn("BLE write error:", err));
   }
-
   function sendStateNow() {
+    clearTimeout(stateDebounce);
     if (!stateChar) return;
     const pkt = encodeStatePacket();
     enqueueGatt(() => stateChar.writeValue(pkt));
   }
-
   function sendStateDebounced(ms = 80) {
     clearTimeout(stateDebounce);
     stateDebounce = setTimeout(sendStateNow, ms);
   }
-
   function sendAction(code) {
     if (!actionChar) return;
     const pkt = new Uint8Array([code & 0xff]);
     enqueueGatt(() => actionChar.writeValueWithoutResponse(pkt));
   }
 
-  function setConnectedUI(connected, label) {
-    $("statusDot").classList.toggle("on", connected);
+  function setConnectedUI(isConnected, label) {
+    connected = isConnected;
+    $("statusDot").classList.toggle("on", isConnected);
     $("statusText").textContent = label;
-    $("connectBtn").textContent = connected ? "Disconnect" : "Connect";
-    $("connectBtn").classList.toggle("connected", connected);
+    $("connectBtn").textContent = isConnected ? "Disconnect" : "Connect";
+    $("connectBtn").classList.toggle("connected", isConnected);
+    render();
   }
 
   async function connect() {
-    if (!navigator.bluetooth) {
-      showCompatWarning();
-      return;
-    }
+    if (!navigator.bluetooth) { showCompatWarning(); return; }
     try {
       $("connectBtn").disabled = true;
       setConnectedUI(false, "Choose EyeBadge...");
@@ -712,43 +767,31 @@
         optionalServices: [SERVICE_UUID],
       });
       bleDevice.addEventListener("gattserverdisconnected", () => {
-        stateChar = null;
-        actionChar = null;
+        stateChar = null; actionChar = null; appearanceSupported = true;
         setConnectedUI(false, "Disconnected");
       });
-
       setConnectedUI(false, "Connecting...");
       const server = await bleDevice.gatt.connect();
       const service = await server.getPrimaryService(SERVICE_UUID);
       stateChar = await service.getCharacteristic(STATE_CHAR_UUID);
       actionChar = await service.getCharacteristic(ACTION_CHAR_UUID);
-
-      const initial = await stateChar.readValue();
-      decodeStatePacket(initial);
-
+      decodeStatePacket(await stateChar.readValue());
       await stateChar.startNotifications();
-      stateChar.addEventListener("characteristicvaluechanged", (ev) => {
-        decodeStatePacket(ev.target.value);
-      });
-
-      setConnectedUI(true, `Paired (${bleDevice.name || "EyeBadge"})`);
-      $("connectionHelp").textContent = "Connected! Choose your eyes, color, and rotation below.";
+      stateChar.addEventListener("characteristicvaluechanged", (ev) => decodeStatePacket(ev.target.value));
+      setConnectedUI(true, `Connected (${bleDevice.name || "EyeBadge"})`);
     } catch (err) {
       console.error(err);
-      if (bleDevice && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
-      stateChar = null;
-      actionChar = null;
+      if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
+      stateChar = null; actionChar = null;
       setConnectedUI(false, err && err.name === "NotFoundError" ? "Cancelled" : "Connection failed");
-      $("connectionHelp").textContent = "Turn on Bluetooth, keep EyeBadge nearby, and tap Connect to try again. If it is connected to another phone or tab, disconnect there first.";
+      $("connectionHelp").textContent = "Turn on Bluetooth, keep EyeBadge nearby and tap Connect again. If it is connected to another phone or tab, disconnect there first.";
     } finally {
       $("connectBtn").disabled = false;
     }
   }
 
   function disconnect() {
-    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) {
-      bleDevice.gatt.disconnect();
-    }
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) bleDevice.gatt.disconnect();
   }
 
   function showCompatWarning() {
@@ -757,97 +800,71 @@
       b.innerHTML = "<strong>Web Bluetooth requires HTTPS or localhost.</strong> Open the official EyeBadge link in Chrome on Android.";
       b.classList.add("show");
     } else if (!navigator.bluetooth) {
-      b.innerHTML = "<strong>Web Bluetooth is not available in this browser.</strong> Open this page in <strong>Android Chrome</strong> (or desktop Chrome/Edge).";
+      b.innerHTML = "<strong>Web Bluetooth is not available in this browser.</strong> Open this page in <strong>Chrome on Android</strong> (or desktop Chrome / Edge). Firefox and Safari do not support it.";
       b.classList.add("show");
     }
   }
 
+  // ---------------------------------------------------------------- events
   for (const [id, round] of [["styleNeon", false], ["styleRound", true]]) {
     $(id).addEventListener("click", () => {
       if (!appearanceSupported) return;
       state.roundEyes = round;
-      clearTimeout(stateDebounce);
-      renderUI();
-      sendStateNow();
+      render(); sendStateNow();
     });
   }
-  for (const id of ["pupilShape", "pupilWidth", "pupilHeight", "pupilColor"]) {
-    $(id).addEventListener("input", () => {
-      if (!appearanceSupported) return;
-      state.pupilShape = Number($("pupilShape").value);
-      if (id === "pupilShape") {
-        state.pupilWidth = state.pupilShape === 1 ? 28 : 60;
-        state.pupilHeight = state.pupilShape === 2 ? 22 : 75;
-      } else {
-        state.pupilWidth = Number($("pupilWidth").value);
-        state.pupilHeight = Number($("pupilHeight").value);
-      }
-      const color = $("pupilColor").value;
-      state.pupilR = parseInt(color.slice(1,3),16); state.pupilG = parseInt(color.slice(3,5),16); state.pupilB = parseInt(color.slice(5,7),16);
-      renderUI(); sendStateDebounced();
-    });
-  }
-  $("connectBtn").addEventListener("click", () => {
-    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) disconnect();
-    else connect();
-  });
 
-  $("toggleLock").addEventListener("click", () => {
-    state.moodLocked = !state.moodLocked;
-    renderUI();
-    sendStateNow();
+  $("pupilSize").addEventListener("input", (ev) => {
+    state.pupilWidth = state.pupilHeight = Number(ev.target.value);
+    render(); sendStateDebounced();
   });
-
-  $("toggleTouch").addEventListener("click", () => {
-    state.touchEnabled = !state.touchEnabled;
-    renderUI();
-    sendStateNow();
+  $("pupilWidth").addEventListener("input", (ev) => { state.pupilWidth = Number(ev.target.value); render(); sendStateDebounced(); });
+  $("pupilHeight").addEventListener("input", (ev) => { state.pupilHeight = Number(ev.target.value); render(); sendStateDebounced(); });
+  $("pupilColor").addEventListener("input", (ev) => {
+    [state.pupilR, state.pupilG, state.pupilB] = parseHex(ev.target.value);
+    render(); sendStateDebounced(90);
   });
-
-  $("toggleScan").addEventListener("click", () => {
-    state.scanlines = !state.scanlines;
-    renderUI();
-    sendStateNow();
+  $("pupilReset").addEventListener("click", () => {
+    const s = PUPIL_SHAPES[state.pupilShape] || PUPIL_SHAPES[0];
+    state.pupilWidth = s.w; state.pupilHeight = s.h;
+    state.pupilR = state.pupilG = state.pupilB = 255;
+    render(); sendStateNow();
   });
-
-  $("blinkBtn").addEventListener("click", () => sendAction(1));
-
-  $("resetBtn").addEventListener("click", () => {
-    sendAction(255);
-  });
+  $("eyeScale").addEventListener("input", (ev) => { state.eyeScale = Number(ev.target.value); render(); sendStateDebounced(); });
 
   $("customColor").addEventListener("input", (ev) => {
-    const hex = ev.target.value;
     state.themeId = 255;
-    state.customR = parseInt(hex.slice(1, 3), 16);
-    state.customG = parseInt(hex.slice(3, 5), 16);
-    state.customB = parseInt(hex.slice(5, 7), 16);
-    renderUI();
-    sendStateDebounced(90);
+    [state.customR, state.customG, state.customB] = parseHex(ev.target.value);
+    render(); sendStateDebounced(90);
   });
 
-  $("rotSlider").addEventListener("input", (ev) => {
-    state.rotationDeg = Number(ev.target.value) % 360;
-    renderUI();
-    sendStateDebounced(65);
+  $("connectBtn").addEventListener("click", () => {
+    if (bleDevice && bleDevice.gatt && bleDevice.gatt.connected) disconnect(); else connect();
   });
-
+  $("toggleLock").addEventListener("click", () => { state.moodLocked = !state.moodLocked; render(); sendStateNow(); });
+  $("toggleTouch").addEventListener("click", () => { state.touchEnabled = !state.touchEnabled; render(); sendStateNow(); });
+  $("toggleScan").addEventListener("click", () => { state.scanlines = !state.scanlines; render(); sendStateNow(); });
+  $("blinkBtn").addEventListener("click", () => sendAction(1));
+  $("resetBtn").addEventListener("click", () => {
+    if (typeof confirm === "function" && !confirm("Reset the badge to factory defaults?")) return;
+    sendAction(255);
+  });
+  $("rotSlider").addEventListener("input", (ev) => { state.rotationDeg = Number(ev.target.value) % 360; render(); sendStateDebounced(65); });
   document.querySelectorAll(".snap-btn").forEach((el) => {
-    el.addEventListener("click", () => {
-      state.rotationDeg = Number(el.dataset.deg);
-      renderUI();
-      sendStateNow();
-    });
+    el.addEventListener("click", () => { state.rotationDeg = Number(el.dataset.deg); render(); sendStateNow(); });
   });
+  $("brightSlider").addEventListener("input", (ev) => { state.brightnessDuty = Number(ev.target.value); render(); sendStateDebounced(75); });
 
-  $("brightSlider").addEventListener("input", (ev) => {
-    state.brightnessDuty = Number(ev.target.value);
-    renderUI();
-    sendStateDebounced(75);
+  document.querySelectorAll(".tabbtn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tabbtn").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("active", t.id === `tab-${btn.dataset.tab}`));
+      window.scrollTo && window.scrollTo(0, 0);
+    });
   });
 
   showCompatWarning();
-  renderUI();
+  render();
 })();
 </script>
 </body>
